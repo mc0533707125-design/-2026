@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ראיונות התמחות</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800&family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg: #f0f2f5;
+  --white: #ffffff;
+  --surface: #ffffff;
+  --surface-hover: #fafbfc;
+  --border: #e2e5ea;
+  --border-light: #eef0f3;
+  --text: #1a2332;
+  --text-secondary: #5a6678;
+  --text-muted: #8f98a8;
+  --primary: #2563eb;
+  --primary-light: #dbeafe;
+  --primary-hover: #1d4ed8;
+  --primary-glow: rgba(37, 99, 235, 0.08);
+  --accent-green: #16a34a;
+  --accent-green-bg: #dcfce7;
+  --accent-amber: #d97706;
+  --accent-amber-bg: #fef3c7;
+  --accent-red: #dc2626;
+  --accent-red-bg: #fee2e2;
+  --accent-purple: #7c3aed;
+  --accent-purple-bg: #ede9fe;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow: 0 4px 12px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.1), 0 2px 8px rgba(0,0,0,0.05);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --transition: 0.2s ease;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Heebo', 'Rubik', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ───── Header ───── */
+.header {
+  background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%);
+  color: white;
+  padding: 18px 32px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(37, 99, 235, 0.3);
+}
+
+.header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  font-size: 28px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+}
+
+.logo-text h1 {
+  font-family: 'Rubik', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.logo-text span {
+  font-size: 13px;
+  opacity: 0.8;
+  font-weight: 300;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.12);
+  color: white;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.header-btn:hover {
+  background: rgba(255,255,255,0.22);
+  border-color: rgba(255,255,255,0.4);
+}
+
+/* ───── Day Tabs ───── */
+.tabs-container {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  position: sticky;
+  top: 64px;
+  z-index: 90;
+}
+
+.tabs-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabs-inner::-webkit-scrollbar { height: 0; }
+
+.day-tab {
+  padding: 14px 22px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+  white-space: nowrap;
+  position: relative;
+  transition: all var(--transition);
+  border-bottom: 3px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.day-tab:hover {
+  color: var(--primary);
+  background: var(--primary-glow);
+}
+
+.day-tab.active {
+  color: var(--primary);
+  font-weight: 600;
+  border-bottom-color: var(--primary);
+}
+
+.day-tab .tab-date {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.day-tab.active .tab-date {
+  color: var(--primary);
+}
+
+.day-tab .tab-count {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: var(--primary);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.add-day-btn {
+  padding: 10px 16px;
+  font-size: 22px;
+  color: var(--text-muted);
+  cursor: pointer;
+  border: none;
+  background: none;
+  transition: color var(--transition);
+  flex-shrink: 0;
+}
+.add-day-btn:hover { color: var(--primary); }
+
+/* ───── Summary Tab ───── */
+.summary-tab {
+  margin-right: auto;
+  padding: 14px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all var(--transition);
+  border-bottom: 3px solid transparent;
+}
+.summary-tab:hover { color: var(--primary); }
+.summary-tab.active {
+  color: var(--primary);
+  font-weight: 600;
+  border-bottom-color: var(--primary);
+}
+
+/* ───── Main ───── */
+.main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 32px 60px;
+}
+
+/* ───── Day Header ───── */
+.day-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.day-header h2 {
+  font-family: 'Rubik', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.day-header .interview-count {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.add-interview-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: var(--radius-sm);
+  border: 2px dashed var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  margin-bottom: 24px;
+}
+.add-interview-btn:hover {
+  background: var(--primary);
+  color: white;
+  border-style: solid;
+  box-shadow: var(--shadow);
+}
+
+/* ───── Interview Card ───── */
+.interview-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: box-shadow var(--transition);
+  animation: slideUp 0.3s ease forwards;
+}
+.interview-card:hover { box-shadow: var(--shadow); }
+
+/* Collapsible card */
+.card-body.collapsed { display: none; }
+.card-footer.collapsed { display: none; }
+
+.card-header {
+  cursor: pointer;
+  user-select: none;
+}
+
+.collapse-arrow {
+  font-size: 12px;
+  color: var(--text-muted);
+  transition: transform 0.25s ease;
+  margin-left: 6px;
+}
+.collapse-arrow.collapsed {
+  transform: rotate(-90deg);
+}
+
+.card-collapsed-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.collapsed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--bg);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-light);
+  white-space: nowrap;
+}
+
+.collapsed-badge.method-badge {
+  background: #dbeafe;
+  color: #1e40af;
+  border-color: #bfdbfe;
+  font-weight: 600;
+}
+
+.collapsed-stars {
+  color: #f59e0b;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-light);
+  background: var(--surface-hover);
+}
+
+.card-number {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.card-number .num {
+  background: var(--primary);
+  color: white;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.card-time-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.time-display {
+  background: var(--primary-light);
+  color: var(--primary);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.drag-handle {
+  color: var(--text-muted);
+  cursor: grab;
+  font-size: 18px;
+}
+
+.card-body {
+  padding: 20px;
+}
+
+/* ───── Section ───── */
+.section {
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ───── Form Grid ───── */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.form-grid-3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.form-grid-4 {
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.field input,
+.field select,
+.field textarea {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 9px 12px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  transition: all var(--transition);
+  width: 100%;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+  background: white;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+
+.field-full {
+  grid-column: 1 / -1;
+}
+
+/* Address field with special bg */
+.address-field input {
+  background: var(--accent-amber-bg);
+  border-color: #fde68a;
+}
+.address-field input:focus {
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.08);
+}
+
+/* Notes / yellow textareas */
+.yellow-field textarea {
+  background: #fefce8;
+  border-color: #fde68a;
+}
+.yellow-field textarea:focus {
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.08);
+}
+
+/* Post-interview section */
+.post-interview-field textarea {
+  background: #fef9c3;
+  border-color: #fde047;
+}
+.post-interview-field textarea:focus {
+  border-color: var(--accent-amber);
+}
+
+/* ───── Signals Dropdown ───── */
+.signals-container {
+  position: relative;
+}
+
+.signals-trigger {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 9px 12px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  transition: all var(--transition);
+}
+.signals-trigger:hover { border-color: var(--primary); }
+
+.signals-trigger .arrow { font-size: 10px; color: var(--text-muted); transition: transform 0.2s; }
+.signals-trigger.open .arrow { transform: rotate(180deg); }
+
+.signals-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  z-index: 50;
+  display: none;
+  padding: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.signals-dropdown.open { display: block; }
+
+.signal-option {
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background var(--transition);
+}
+.signal-option:hover { background: var(--primary-light); }
+.signal-option.selected { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+
+.signal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.signal-positive .signal-dot { background: var(--accent-green); }
+.signal-neutral .signal-dot { background: var(--accent-amber); }
+.signal-negative .signal-dot { background: var(--accent-red); }
+
+/* ───── Star Rating ───── */
+.star-rating {
+  display: flex;
+  gap: 4px;
+  direction: ltr;
+}
+
+.star-rating .star {
+  font-size: 24px;
+  cursor: pointer;
+  color: #d1d5db;
+  transition: all 0.15s;
+  user-select: none;
+}
+.star-rating .star:hover,
+.star-rating .star.active { color: #fbbf24; }
+.star-rating .star:hover { transform: scale(1.15); }
+
+/* ───── Card Footer ───── */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border-light);
+  background: var(--surface-hover);
+}
+
+.save-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  border-radius: var(--radius-xs);
+  border: none;
+  background: var(--primary);
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.save-btn:hover {
+  background: var(--primary-hover);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+}
+
+.delete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px;
+  border-radius: var(--radius-xs);
+  border: none;
+  background: transparent;
+  color: var(--accent-red);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.delete-btn:hover {
+  background: var(--accent-red-bg);
+}
+
+/* ───── Summary View ───── */
+.summary-view {
+  display: none;
+}
+.summary-view.active { display: block; }
+.day-view.active { display: block; }
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.summary-stat {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.summary-stat .number {
+  font-family: 'Rubik', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.summary-stat .label {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.summary-table {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.summary-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.summary-table th {
+  background: var(--surface-hover);
+  padding: 12px 16px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.summary-table td {
+  padding: 12px 16px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.summary-table tr:last-child td { border-bottom: none; }
+.summary-table tr:hover td { background: var(--primary-glow); }
+
+/* ───── Add Day Modal ───── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.25s;
+}
+.modal-overlay.active { opacity: 1; visibility: visible; }
+
+.modal {
+  background: white;
+  border-radius: var(--radius);
+  width: 90%;
+  max-width: 420px;
+  box-shadow: var(--shadow-lg);
+  transform: scale(0.95);
+  transition: transform 0.25s;
+}
+.modal-overlay.active .modal { transform: scale(1); }
+
+.modal-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-header h3 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.modal-close {
+  border: none;
+  background: none;
+  font-size: 20px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+}
+.modal-close:hover { color: var(--text); }
+
+.modal-body { padding: 20px 24px; }
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  padding: 9px 18px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+.btn-primary:hover { background: var(--primary-hover); }
+
+.btn-secondary {
+  background: white;
+  color: var(--text);
+}
+.btn-secondary:hover { background: var(--bg); }
+
+/* ───── Toast ───── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--text);
+  color: white;
+  border-radius: var(--radius-sm);
+  padding: 12px 22px;
+  font-size: 14px;
+  z-index: 2000;
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ───── Empty ───── */
+.empty-day {
+  text-align: center;
+  padding: 50px 20px;
+  color: var(--text-muted);
+}
+.empty-day .empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-day p { font-size: 15px; }
+
+/* ───── Responsive ───── */
+@media (max-width: 768px) {
+  .header { padding: 14px 16px; }
+  .tabs-container { padding: 0 16px; }
+  .main { padding: 20px 16px; }
+  .form-grid-3, .form-grid-4 { grid-template-columns: 1fr 1fr; }
+  .card-body { padding: 16px; }
+  .header-actions { gap: 4px; }
+  .header-btn { padding: 6px 10px; font-size: 12px; }
+  .day-tab { padding: 12px 16px; }
+}
+
+@media (max-width: 480px) {
+  .form-grid-3, .form-grid-4, .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">⚖️</div>
+      <div class="logo-text">
+        <h1>ראיונות התמחות</h1>
+        <span>מרץ 2025</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" onclick="exportExcel()">📊 Excel</button>
+      <button class="header-btn" onclick="exportCSV()">⬇️ CSV</button>
+    </div>
+  </div>
+</header>
+
+<!-- Day Tabs -->
+<div class="tabs-container">
+  <div class="tabs-inner" id="tabsBar">
+    <!-- tabs rendered here -->
+    <button class="add-day-btn" onclick="openAddDayModal()" title="הוסף יום">＋</button>
+    <button class="summary-tab" id="summaryTab" onclick="showSummary()">📋 סיכום</button>
+  </div>
+</div>
+
+<!-- Main -->
+<main class="main">
+  <div id="dayView" class="day-view active"></div>
+  <div id="summaryView" class="summary-view"></div>
+</main>
+
+<!-- Add Day Modal -->
+<div class="modal-overlay" id="addDayModal" onclick="closeModalOutside(event, 'addDayModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>הוסף יום ראיונות</h3>
+      <button class="modal-close" onclick="closeModal('addDayModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>תאריך</label>
+        <input type="date" id="newDayDate">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="addDay()">הוסף יום</button>
+      <button class="btn btn-secondary" onclick="closeModal('addDayModal')">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── Data ───
+const STORAGE_KEY = 'interview_tracker_v2';
+
+const SIGNALS = [
+  { id: 'positive_signal', label: 'קיבלתי איתות חיובי', type: 'positive' },
+  { id: 'called_interested', label: 'חייגו אלי שמעוניינים', type: 'positive' },
+  { id: 'positive_end', label: 'התרשמות חיובית בסיום', type: 'positive' },
+  { id: 'asked_references', label: 'ביקשו המלצות', type: 'positive' },
+  { id: 'sent_thanks', label: 'שלחו מייל תודה', type: 'positive' },
+  { id: 'waiting', label: 'ממתין לתשובה', type: 'neutral' },
+  { id: 'no_signal', label: 'לא קיבלתי איתות', type: 'neutral' },
+  { id: 'not_interested', label: 'אינם מעוניינים', type: 'negative' },
+];
+
+const SPECIALIZATION_METHODS = [
+  'פול משרדי',
+  'פול מחלקתי',
+  'הצמדה לצוות',
+  'הצמדה לשותף',
+];
+
+const SPECIALIZATION_FIELDS = [
+  'Hi-Tech וסטארטאפ',
+  'ליטיגציה',
+  'נדל"ן',
+  'מסחרי-תאגידי',
+  'שוק ההון',
+  'מיזוגים ורכישות',
+  'קניין רוחני',
+  'עבודה',
+  'פלילי',
+  'מיסים',
+  'רגולציה',
+  'אנרגיה וסביבה',
+  'אחר',
+];
+
+function getData() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { days: [], activeDay: null };
+  } catch { return { days: [], activeDay: null }; }
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function genId() {
+  return 'id_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+}
+
+// ─── Hebrew day names ───
+const HEB_DAYS = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'שבת'];
+
+function formatDayTab(dateStr) {
+  const d = new Date(dateStr);
+  const dayName = HEB_DAYS[d.getDay()];
+  const day = d.getDate();
+  const month = d.getMonth() + 1;
+  return { dayName, dateLabel: `${day}/${month}` };
+}
+
+function formatDateFull(dateStr) {
+  const d = new Date(dateStr);
+  const dayName = HEB_DAYS[d.getDay()];
+  const day = d.getDate();
+  const month = d.getMonth() + 1;
+  return `${dayName} · ${day}/${month}`;
+}
+
+// ─── Render Tabs ───
+function renderTabs() {
+  const data = getData();
+  const tabsBar = document.getElementById('tabsBar');
+  const addBtn = tabsBar.querySelector('.add-day-btn');
+  const summaryTab = document.getElementById('summaryTab');
+
+  // Remove old tabs
+  tabsBar.querySelectorAll('.day-tab').forEach(t => t.remove());
+
+  // Sort days by date
+  const sortedDays = [...data.days].sort((a, b) => a.date.localeCompare(b.date));
+
+  sortedDays.forEach(day => {
+    const { dayName, dateLabel } = formatDayTab(day.date);
+    const count = day.interviews.length;
+    const tab = document.createElement('button');
+    tab.className = 'day-tab' + (data.activeDay === day.id ? ' active' : '');
+    tab.innerHTML = `
+      ${dayName}
+      <span class="tab-date">${dateLabel}</span>
+      ${count > 0 ? `<span class="tab-count">${count}</span>` : ''}
+    `;
+    tab.onclick = () => selectDay(day.id);
+    tabsBar.insertBefore(tab, addBtn);
+  });
+
+  // Summary tab active state
+  summaryTab.classList.toggle('active', data.activeDay === 'summary');
+}
+
+function selectDay(dayId) {
+  const data = getData();
+  data.activeDay = dayId;
+  saveData(data);
+  renderTabs();
+  renderContent();
+}
+
+function showSummary() {
+  const data = getData();
+  data.activeDay = 'summary';
+  saveData(data);
+  renderTabs();
+  renderContent();
+}
+
+// ─── Render Content ───
+function renderContent() {
+  const data = getData();
+  const dayView = document.getElementById('dayView');
+  const summaryView = document.getElementById('summaryView');
+
+  if (data.activeDay === 'summary') {
+    dayView.style.display = 'none';
+    summaryView.style.display = 'block';
+    renderSummary();
+    return;
+  }
+
+  dayView.style.display = 'block';
+  summaryView.style.display = 'none';
+
+  const day = data.days.find(d => d.id === data.activeDay);
+  if (!day) {
+    dayView.innerHTML = `
+      <div class="empty-day">
+        <div class="empty-icon">📅</div>
+        <p>בחר יום מהטאבים למעלה או הוסף יום חדש</p>
+      </div>`;
+    return;
+  }
+
+  const dateTitle = formatDateFull(day.date);
+  const count = day.interviews.length;
+
+  let html = `
+    <div class="day-header">
+      <h2>${dateTitle}</h2>
+      <div class="interview-count">${count} ראיונות</div>
+    </div>
+    <button class="add-interview-btn" onclick="addInterview()">＋ הוסף ראיון</button>
+  `;
+
+  day.interviews.forEach((iv, idx) => {
+    html += renderInterviewCard(iv, idx, day.id);
+  });
+
+  if (count === 0) {
+    html += `
+      <div class="empty-day">
+        <div class="empty-icon">📋</div>
+        <p>אין ראיונות ביום הזה עדיין</p>
+      </div>`;
+  }
+
+  dayView.innerHTML = html;
+
+  // Apply collapse states
+  applyAllCollapseStates();
+
+  // Attach signal dropdowns
+  document.querySelectorAll('.signals-trigger').forEach(trigger => {
+    trigger.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const dropdown = this.nextElementSibling;
+      const isOpen = dropdown.classList.contains('open');
+      // close all
+      document.querySelectorAll('.signals-dropdown.open').forEach(d => d.classList.remove('open'));
+      document.querySelectorAll('.signals-trigger.open').forEach(t => t.classList.remove('open'));
+      if (!isOpen) {
+        dropdown.classList.add('open');
+        this.classList.add('open');
+      }
+    });
+  });
+}
+
+function renderInterviewCard(iv, idx, dayId) {
+  const signalObj = SIGNALS.find(s => s.id === iv.signal);
+  const signalLabel = signalObj ? signalObj.label : 'בחר איתות...';
+  const signalType = signalObj ? 'signal-' + signalObj.type : '';
+
+  const specialMethodOptions = SPECIALIZATION_METHODS.map(m =>
+    `<option value="${m}" ${iv.specMethod === m ? 'selected' : ''}>${m}</option>`
+  ).join('');
+
+  const specFieldOptions = SPECIALIZATION_FIELDS.map(f =>
+    `<option value="${f}" ${iv.specField === f ? 'selected' : ''}>${f}</option>`
+  ).join('');
+
+  const stars = [1,2,3,4,5].map(n =>
+    `<span class="star ${iv.rating >= n ? 'active' : ''}" data-iv="${iv.id}" data-val="${n}" onclick="setRating('${iv.id}', ${n})">★</span>`
+  ).join('');
+
+  const signalOptions = SIGNALS.map(s => {
+    const typeClass = 'signal-' + (s.type === 'positive' ? 'positive' : s.type === 'negative' ? 'negative' : 'neutral');
+    return `<div class="signal-option ${typeClass} ${iv.signal === s.id ? 'selected' : ''}" onclick="setSignal('${iv.id}', '${s.id}')">
+      <span class="signal-dot"></span>
+      ${s.label}
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="interview-card" id="card-${iv.id}">
+    <div class="card-header" onclick="toggleCard('${iv.id}')">
+      <div class="card-number">
+        <span class="num">${idx + 1}</span>
+        <span>${esc(iv.firmName || 'משרד חדש')}</span>
+      </div>
+      <div class="card-collapsed-info">
+        <div class="time-display">🕐 ${esc(iv.time || '--:--')}</div>
+        ${iv.specMethod ? `<span class="collapsed-badge method-badge">${esc(iv.specMethod)}</span>` : ''}
+        ${iv.rating > 0 ? `<span class="collapsed-stars">${'★'.repeat(iv.rating)}${'☆'.repeat(5-iv.rating)}</span>` : ''}
+        <span class="collapse-arrow" id="arrow-${iv.id}">▼</span>
+      </div>
+    </div>
+
+    <div class="card-body" id="body-${iv.id}">
+      <!-- פרטי המשרד -->
+      <div class="section">
+        <div class="section-title">🏢 פרטי המשרד</div>
+        <div class="form-grid form-grid-4">
+          <div class="field">
+            <label>שם המשרד</label>
+            <input type="text" value="${esc(iv.firmName || '')}" onchange="updateField('${iv.id}','firmName',this.value)" placeholder="שם המשרד">
+          </div>
+          <div class="field">
+            <label>שעת ראיון</label>
+            <input type="time" value="${esc(iv.time || '')}" onchange="updateField('${iv.id}','time',this.value)">
+          </div>
+          <div class="field">
+            <label>שם המראיין</label>
+            <input type="text" value="${esc(iv.interviewer || '')}" onchange="updateField('${iv.id}','interviewer',this.value)" placeholder="הילה לבני-יונס">
+          </div>
+          <div class="field">
+            <label>טלפון ליצירת קשר</label>
+            <input type="tel" value="${esc(iv.phone || '')}" onchange="updateField('${iv.id}','phone',this.value)" placeholder="036942000" dir="ltr">
+          </div>
+        </div>
+      </div>
+
+      <!-- כתובת -->
+      <div class="section">
+        <div class="section-title">כתובת המשרד</div>
+        <div class="field address-field">
+          <input type="text" value="${esc(iv.address || '')}" onchange="updateField('${iv.id}','address',this.value)" placeholder="הירקון 15 בני ברק, מגדל לייף A קומה 19">
+        </div>
+      </div>
+
+      <!-- פרטי הראיון -->
+      <div class="section">
+        <div class="section-title">📝 פרטי הראיון</div>
+        <div class="form-grid form-grid-3">
+          <div class="field">
+            <label>מספר ראיון</label>
+            <input type="text" value="${esc(iv.interviewNum || '')}" onchange="updateField('${iv.id}','interviewNum',this.value)" placeholder="ראיון ראשון...">
+          </div>
+          <div class="field">
+            <label>שיטת ההתמחות</label>
+            <select onchange="updateField('${iv.id}','specMethod',this.value)">
+              <option value="">בחר...</option>
+              ${specialMethodOptions}
+            </select>
+          </div>
+          <div class="field">
+            <label>תחום ההתמחות</label>
+            <select onchange="updateField('${iv.id}','specField',this.value)">
+              <option value="">בחר...</option>
+              ${specFieldOptions}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- סוגיה משפטית -->
+      <div class="section">
+        <div class="section-title">סוגיה משפטית</div>
+        <div class="field yellow-field">
+          <textarea onchange="updateField('${iv.id}','legalIssue',this.value)" placeholder="פירוט נוסף על תחום ההתמחות...">${esc(iv.legalIssue || '')}</textarea>
+        </div>
+      </div>
+
+      <!-- טיפים לקראת הראיון -->
+      <div class="section">
+        <div class="section-title">טיפים לקראת הראיון</div>
+        <div class="field yellow-field">
+          <textarea onchange="updateField('${iv.id}','tips',this.value)" placeholder="טיפים, הכנה, מחקר...">${esc(iv.tips || '')}</textarea>
+        </div>
+      </div>
+
+      <!-- הערות -->
+      <div class="section">
+        <div class="section-title">הערות</div>
+        <div class="field yellow-field">
+          <textarea onchange="updateField('${iv.id}','notes',this.value)" placeholder="הערות חופשיות...">${esc(iv.notes || '')}</textarea>
+        </div>
+      </div>
+
+      <!-- רשמים אחרי הראיון -->
+      <div class="section">
+        <div class="section-title">⚡ רשמים אחרי הראיון</div>
+        <div class="section-title" style="font-size:12px; color: var(--text-muted); margin-top:-4px;">תחושות, מה בלט</div>
+        <div class="field post-interview-field">
+          <textarea onchange="updateField('${iv.id}','postImpressions',this.value)" placeholder="כתוב רשמים לאחר הראיון...">${esc(iv.postImpressions || '')}</textarea>
+        </div>
+      </div>
+
+      <!-- איתותים -->
+      <div class="section">
+        <div class="section-title">📡 איתותים</div>
+        <div class="signals-container">
+          <div class="signals-trigger" data-iv="${iv.id}">
+            <span class="${signalType}">${signalLabel}</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="signals-dropdown">
+            ${signalOptions}
+          </div>
+        </div>
+      </div>
+
+      <!-- דירוג -->
+      <div class="section">
+        <div class="section-title">דירוג</div>
+        <div class="star-rating">${stars}</div>
+      </div>
+    </div>
+
+    <div class="card-footer" id="footer-${iv.id}">
+      <button class="save-btn" onmousedown="event.stopPropagation()" onclick="saveCard('${iv.id}')">💾 שמור</button>
+      <button class="delete-btn" onmousedown="event.stopPropagation()" onclick="deleteInterview('${iv.id}')">🗑️ הסר</button>
+    </div>
+  </div>`;
+}
+
+// ─── Collapse/Expand Cards ───
+const collapsedCards = new Set(JSON.parse(localStorage.getItem('collapsed_cards') || '[]'));
+
+function toggleCard(ivId) {
+  if (collapsedCards.has(ivId)) {
+    collapsedCards.delete(ivId);
+  } else {
+    collapsedCards.add(ivId);
+  }
+  localStorage.setItem('collapsed_cards', JSON.stringify([...collapsedCards]));
+  applyCollapseState(ivId);
+}
+
+function applyCollapseState(ivId) {
+  const body = document.getElementById(`body-${ivId}`);
+  const footer = document.getElementById(`footer-${ivId}`);
+  const arrow = document.getElementById(`arrow-${ivId}`);
+  const isCollapsed = collapsedCards.has(ivId);
+  if (body) body.classList.toggle('collapsed', isCollapsed);
+  if (footer) footer.classList.toggle('collapsed', isCollapsed);
+  if (arrow) arrow.classList.toggle('collapsed', isCollapsed);
+}
+
+function applyAllCollapseStates() {
+  collapsedCards.forEach(ivId => applyCollapseState(ivId));
+}
+
+// ─── Field Updates ───
+function updateField(ivId, field, value) {
+  const data = getData();
+  for (const day of data.days) {
+    const iv = day.interviews.find(i => i.id === ivId);
+    if (iv) {
+      iv[field] = value;
+      // Update card header if firm name or time changed
+      if (field === 'firmName') {
+        const header = document.querySelector(`#card-${ivId} .card-number span:last-child`);
+        if (header) header.textContent = value || 'משרד חדש';
+      }
+      if (field === 'time') {
+        const timeBadge = document.querySelector(`#card-${ivId} .time-display`);
+        if (timeBadge) timeBadge.textContent = '🕐 ' + (value || '--:--');
+      }
+      break;
+    }
+  }
+  saveData(data);
+}
+
+function setSignal(ivId, signalId) {
+  updateField(ivId, 'signal', signalId);
+  // Close dropdown & update trigger text
+  document.querySelectorAll('.signals-dropdown.open').forEach(d => d.classList.remove('open'));
+  document.querySelectorAll('.signals-trigger.open').forEach(t => t.classList.remove('open'));
+  renderContent(); // re-render to update display
+}
+
+function setRating(ivId, val) {
+  const data = getData();
+  for (const day of data.days) {
+    const iv = day.interviews.find(i => i.id === ivId);
+    if (iv) {
+      iv.rating = iv.rating === val ? 0 : val; // toggle if same
+      break;
+    }
+  }
+  saveData(data);
+  // Update stars visually
+  document.querySelectorAll(`.star[data-iv="${ivId}"]`).forEach(star => {
+    const v = parseInt(star.dataset.val);
+    const currentRating = getData().days.flatMap(d => d.interviews).find(i => i.id === ivId)?.rating || 0;
+    star.classList.toggle('active', v <= currentRating);
+  });
+}
+
+function saveCard(ivId) {
+  showToast('✅ נשמר בהצלחה');
+}
+
+function deleteInterview(ivId) {
+  // Use a simple confirmation approach
+  const card = document.getElementById('card-' + ivId);
+  if (!card) return;
+  
+  // If already showing confirm state, actually delete
+  if (card.dataset.confirmDelete === 'true') {
+    const data = getData();
+    for (const day of data.days) {
+      day.interviews = day.interviews.filter(i => i.id !== ivId);
+    }
+    saveData(data);
+    collapsedCards.delete(ivId);
+    localStorage.setItem('collapsed_cards', JSON.stringify([...collapsedCards]));
+    renderTabs();
+    renderContent();
+    showToast('🗑️ הראיון הוסר');
+    return;
+  }
+  
+  // First click - show confirmation
+  card.dataset.confirmDelete = 'true';
+  const btn = card.querySelector('.delete-btn');
+  if (btn) {
+    btn.textContent = '⚠️ לחץ שוב למחיקה';
+    btn.style.background = 'var(--accent-red-bg)';
+    btn.style.fontWeight = '700';
+  }
+  // Reset after 3 seconds
+  setTimeout(() => {
+    if (card) {
+      card.dataset.confirmDelete = '';
+      const b = card.querySelector('.delete-btn');
+      if (b) {
+        b.textContent = '🗑️ הסר';
+        b.style.background = '';
+        b.style.fontWeight = '';
+      }
+    }
+  }, 3000);
+}
+
+// ─── Add Interview ───
+function addInterview() {
+  const data = getData();
+  const day = data.days.find(d => d.id === data.activeDay);
+  if (!day) return;
+
+  const newInterview = {
+    id: genId(),
+    firmName: '',
+    time: '',
+    interviewer: '',
+    phone: '',
+    address: '',
+    interviewNum: '',
+    specMethod: '',
+    specField: '',
+    legalIssue: '',
+    tips: '',
+    notes: '',
+    postImpressions: '',
+    signal: '',
+    rating: 0,
+  };
+
+  day.interviews.push(newInterview);
+  saveData(data);
+  renderTabs();
+  renderContent();
+
+  // Scroll to new card
+  setTimeout(() => {
+    const card = document.getElementById(`card-${newInterview.id}`);
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 100);
+}
+
+// ─── Add Day ───
+function openAddDayModal() {
+  document.getElementById('newDayDate').value = '';
+  document.getElementById('addDayModal').classList.add('active');
+  setTimeout(() => document.getElementById('newDayDate').focus(), 200);
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+function closeModalOutside(e, id) {
+  if (e.target === e.currentTarget) closeModal(id);
+}
+
+function addDay() {
+  const dateVal = document.getElementById('newDayDate').value;
+  if (!dateVal) {
+    showToast('⚠️ יש לבחור תאריך');
+    return;
+  }
+
+  const data = getData();
+
+  // Check duplicate
+  if (data.days.some(d => d.date === dateVal)) {
+    showToast('⚠️ יום זה כבר קיים');
+    return;
+  }
+
+  const newDay = {
+    id: genId(),
+    date: dateVal,
+    interviews: [],
+  };
+
+  data.days.push(newDay);
+  data.days.sort((a, b) => a.date.localeCompare(b.date));
+  data.activeDay = newDay.id;
+  saveData(data);
+  closeModal('addDayModal');
+  renderTabs();
+  renderContent();
+  showToast('📅 יום חדש נוסף');
+}
+
+// ─── Summary ───
+function renderSummary() {
+  const data = getData();
+  const allInterviews = data.days.flatMap(d => d.interviews.map(iv => ({ ...iv, dayDate: d.date })));
+
+  const total = allInterviews.length;
+  const withRating = allInterviews.filter(iv => iv.rating > 0);
+  const avgRating = withRating.length ? (withRating.reduce((s, iv) => s + iv.rating, 0) / withRating.length).toFixed(1) : '—';
+  const positiveSignals = allInterviews.filter(iv => {
+    const s = SIGNALS.find(x => x.id === iv.signal);
+    return s && s.type === 'positive';
+  }).length;
+
+  let html = `
+    <div class="day-header">
+      <h2>📋 סיכום כללי</h2>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-stat">
+        <div class="number">${total}</div>
+        <div class="label">סה"כ ראיונות</div>
+      </div>
+      <div class="summary-stat">
+        <div class="number">${data.days.length}</div>
+        <div class="label">ימי ראיונות</div>
+      </div>
+      <div class="summary-stat">
+        <div class="number" style="color: var(--accent-green)">${positiveSignals}</div>
+        <div class="label">איתותים חיוביים</div>
+      </div>
+      <div class="summary-stat">
+        <div class="number" style="color: var(--accent-amber)">⭐ ${avgRating}</div>
+        <div class="label">דירוג ממוצע</div>
+      </div>
+    </div>
+  `;
+
+  if (allInterviews.length > 0) {
+    html += `<div class="summary-table"><table>
+      <thead><tr>
+        <th>תאריך</th><th>משרד</th><th>תחום</th><th>איתות</th><th>דירוג</th>
+      </tr></thead><tbody>`;
+
+    // Sort by date
+    const sorted = [...allInterviews].sort((a, b) => a.dayDate.localeCompare(b.dayDate));
+    sorted.forEach(iv => {
+      const sig = SIGNALS.find(s => s.id === iv.signal);
+      const sigLabel = sig ? sig.label : '—';
+      const stars = iv.rating > 0 ? '⭐'.repeat(iv.rating) : '—';
+      html += `<tr>
+        <td>${formatDateFull(iv.dayDate)}</td>
+        <td><strong>${esc(iv.firmName || '—')}</strong></td>
+        <td>${esc(iv.specField || '—')}</td>
+        <td>${sigLabel}</td>
+        <td>${stars}</td>
+      </tr>`;
+    });
+
+    html += `</tbody></table></div>`;
+  }
+
+  document.getElementById('summaryView').innerHTML = html;
+}
+
+// ─── Export ───
+function exportExcel() {
+  const data = getData();
+  const rows = [];
+  data.days.forEach(day => {
+    day.interviews.forEach(iv => {
+      const sig = SIGNALS.find(s => s.id === iv.signal);
+      rows.push({
+        'תאריך': day.date,
+        'יום': formatDateFull(day.date),
+        'שם המשרד': iv.firmName || '',
+        'שעת ראיון': iv.time || '',
+        'שם המראיין': iv.interviewer || '',
+        'טלפון': iv.phone || '',
+        'כתובת': iv.address || '',
+        'מספר ראיון': iv.interviewNum || '',
+        'שיטת התמחות': iv.specMethod || '',
+        'תחום התמחות': iv.specField || '',
+        'סוגיה משפטית': iv.legalIssue || '',
+        'טיפים': iv.tips || '',
+        'הערות': iv.notes || '',
+        'רשמים אחרי': iv.postImpressions || '',
+        'איתות': sig ? sig.label : '',
+        'דירוג': iv.rating || '',
+      });
+    });
+  });
+
+  if (rows.length === 0) { showToast('⚠️ אין נתונים לייצוא'); return; }
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'ראיונות');
+  XLSX.writeFile(wb, `ראיונות_התמחות_${new Date().toISOString().split('T')[0]}.xlsx`);
+  showToast('📊 קובץ Excel הורד');
+}
+
+function exportCSV() {
+  const data = getData();
+  const rows = [];
+  const headers = ['תאריך','שם המשרד','שעת ראיון','שם המראיין','טלפון','כתובת','מספר ראיון','שיטת התמחות','תחום התמחות','סוגיה משפטית','טיפים','הערות','רשמים','איתות','דירוג'];
+  rows.push(headers.join(','));
+
+  data.days.forEach(day => {
+    day.interviews.forEach(iv => {
+      const sig = SIGNALS.find(s => s.id === iv.signal);
+      const row = [
+        day.date,
+        `"${(iv.firmName||'').replace(/"/g,'""')}"`,
+        iv.time || '',
+        `"${(iv.interviewer||'').replace(/"/g,'""')}"`,
+        iv.phone || '',
+        `"${(iv.address||'').replace(/"/g,'""')}"`,
+        iv.interviewNum || '',
+        iv.specMethod || '',
+        iv.specField || '',
+        `"${(iv.legalIssue||'').replace(/"/g,'""')}"`,
+        `"${(iv.tips||'').replace(/"/g,'""')}"`,
+        `"${(iv.notes||'').replace(/"/g,'""')}"`,
+        `"${(iv.postImpressions||'').replace(/"/g,'""')}"`,
+        sig ? sig.label : '',
+        iv.rating || '',
+      ];
+      rows.push(row.join(','));
+    });
+  });
+
+  if (rows.length <= 1) { showToast('⚠️ אין נתונים לייצוא'); return; }
+
+  const bom = '\uFEFF';
+  const blob = new Blob([bom + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `ראיונות_התמחות_${new Date().toISOString().split('T')[0]}.csv`;
+  link.click();
+  showToast('⬇️ קובץ CSV הורד');
+}
+
+// ─── Utils ───
+function esc(str) {
+  const d = document.createElement('div');
+  d.textContent = str || '';
+  return d.innerHTML;
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// Close signal dropdowns on outside click
+document.addEventListener('click', () => {
+  document.querySelectorAll('.signals-dropdown.open').forEach(d => d.classList.remove('open'));
+  document.querySelectorAll('.signals-trigger.open').forEach(t => t.classList.remove('open'));
+});
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal('addDayModal');
+  }
+});
+
+// ─── Init ───
+function init() {
+  const data = getData();
+  // If no days, show helpful empty state
+  if (data.days.length === 0) {
+    // Don't auto-create anything, let user add
+  }
+  if (!data.activeDay && data.days.length > 0) {
+    data.activeDay = data.days[0].id;
+    saveData(data);
+  }
+  renderTabs();
+  renderContent();
+}
+
+init();
+</script>
+</body>
+</html>
